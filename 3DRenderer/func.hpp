@@ -17,8 +17,11 @@ public:
 	vec4& operator-=(const vec4& other);
 	vec4 operator*(float r) const;
 
+
 	std::string toString() const;
+
 };
+
 
 class vec2
 {

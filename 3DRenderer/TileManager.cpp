@@ -11,10 +11,10 @@ TileManager::TileManager(int numTiles, int windowWidth, int windowHeight)
 		for (int j = 0; j < numTiles; ++j)
 		{
 			Tile tile;
-			tile.bLeft = i * tileLengthHorizontal;
-			tile.bRight = tile.bLeft + tileLengthHorizontal;
-			tile.bTop = j * tileLengthVertical;
-			tile.bBot = tile.bTop + tileLengthVertical;
+			tile.bLeft = i * tileLengthHorizontal - 1;
+			tile.bRight = tile.bLeft + tileLengthHorizontal - 1;
+			tile.bTop = j * tileLengthVertical - 1;
+			tile.bBot = tile.bTop + tileLengthVertical - 1;
 			tiles[i][j] = tile;
 		}
 	}

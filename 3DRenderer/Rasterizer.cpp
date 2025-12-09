@@ -25,10 +25,12 @@ Rasterizer::Rasterizer(int newWindowWidth, int newWindowHeight, int fov, float c
 
 void Rasterizer::projectTriangle(Triangle& tri) const
 {
+
 	//Perspective divide
 	func::vecXmatrixProjective(tri.transVerts[0], pMat, tri.projVerts[0]);
 	func::vecXmatrixProjective(tri.transVerts[1], pMat, tri.projVerts[1]);
 	func::vecXmatrixProjective(tri.transVerts[2], pMat, tri.projVerts[2]);
+
 
 	//Normalize to NDC space
 	for (int i = 0; i < 3; ++i)

@@ -16,9 +16,14 @@
 #include "camera.hpp"
 #include "Scene.hpp"
 #include "func.hpp"
+#include "helper.hpp"
 
-int main()
+int main(int argc, char** argv)
 {
+	ProgramOptions opts = parseArgs(argc, argv);
+	if (opts.enableRotation)
+		std::cout << "Rotation enabled, speed: " << opts.sceneRotation << "\n";
+
 	bool cameraRotatingRight = false, cameraRotatingLeft = false, cameraRotatingUp = false, cameraRotatingDown = false;
 	bool cameraPanForward = false, cameraPanBackwards = false, cameraPanLeft = false, cameraPanRight = false;
 
@@ -47,7 +52,7 @@ int main()
 	//load our triangles and textures from file
 	Scene scene;
 
-	if (!scene.loadScene("obj/sponza2-triangulated.obj"))
+	if (!scene.loadScene("obj/teapot-triangulated.obj"))
 	{
 		std::cout << "Failed to load scene.\n";
 		return -1;
@@ -108,7 +113,24 @@ int main()
 		// We split our triangles into chunks proportional to amount of threads available
 		int increment = scene.sceneData.size() / numThreads;
 
-		//std::cout << scene << std::endl;
+
+
+
+
+		// Increment rotation
+		opts.sceneRotation += 0.001f; // adjust speed
+
+		// Build 4x4 Y-axis rotation matrix
+		float cosA = cos(opts.sceneRotation);
+		float sinA = sin(opts.sceneRotation);
+		float rotY[4][4] = {
+			{ cosA, 0, sinA, 0 },
+			{ 0,    1, 0,    0 },
+			{ -sinA,0, cosA, 0 },
+			{ 0,    0, 0,    1 }
+		};
+
+
 		for (int i = 0; i < numThreads; ++i)
 		{
 			int start = i * increment;
@@ -116,26 +138,39 @@ int main()
 
 			//threadPool.run takes a lamba statement and queues a task for one of our idle threads to run.
 			threadPool.run([&, start, end, i]
+			{
+				for (int j = start; j < end; ++j)
 				{
-					for (int j = start; j < end; ++j)
+					vec4* transformedVertices = scene.sceneData[j].verts; // default to original
+
+					if (opts.enableRotation)
 					{
-						//Checks if triangle is to be frustum culled. If so, discarded. After transforming into view space,
-						//checks if triangle is to be backface culled. If so, discarded.
-						if (!cam.checkIfTriangleFrustumCulled(scene.sceneData[j]))
+						vec4 rotatedVerts[3];
+						for (int v = 0; v < 3; ++v)
 						{
-							cam.transformToViewSpace(scene.sceneData[j]);
+							func::vecXmatrixAffine(scene.sceneData[j].verts[v], rotY, rotatedVerts[v]);
+						}
+						transformedVertices = rotatedVerts; // use rotated for this frame
+					}
+
+					//Checks if triangle is to be frustum culled. If so, discarded. After transforming into view space,
+					//checks if triangle is to be backface culled. If so, discarded.
+					if (!cam.checkIfTriangleFrustumCulled(transformedVertices))
+					{
+						cam.transformToViewSpace(scene.sceneData[j], transformedVertices);
 							
-							if (!cam.checkIfTriangleBackfaceCulled(scene.sceneData[j]))
-							{
-								//Clip triangle if necessary. Otherwise, this func adds the triangle to triangleLists & trisToDelete to be processed further
-								cam.clipTriangleNear(scene.sceneData[j], triangleLists[i], trisToDelete[i]);
-							}
+						if (!cam.checkIfTriangleBackfaceCulled(scene.sceneData[j]))
+						{
+							//Clip triangle if necessary. Otherwise, this func adds the triangle to triangleLists & trisToDelete to be processed further
+							cam.clipTriangleNear(scene.sceneData[j], triangleLists[i], trisToDelete[i]);
 						}
 					}
+					
+						
+				}
 				});
 		}
 		threadPool.wait();
-
 
 		/*
 		Our rasterizer will convert triangles from view space to projected space while calculating any needed data

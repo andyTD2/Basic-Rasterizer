@@ -132,28 +132,28 @@ void Camera::setPanSpeed(float newSpeed)
 	panSpeed = newSpeed;
 }
 
-bool Camera::checkIfTriangleFrustumCulled(const Triangle& triangle) const
+bool Camera::checkIfTriangleFrustumCulled(vec4 verts[3]) const
 {
 	//Frustum culling
-	if (func::getDist(nearNormal, camPos, triangle.verts[0]) < 0 &&
-		func::getDist(nearNormal, camPos, triangle.verts[1]) < 0 &&
-		func::getDist(nearNormal, camPos, triangle.verts[2]) < 0)
+	if (func::getDist(nearNormal, camPos, verts[0]) < 0 &&
+		func::getDist(nearNormal, camPos, verts[1]) < 0 &&
+		func::getDist(nearNormal, camPos, verts[2]) < 0)
 		return true;
-	if (func::getDist(rightNormal, camPos, triangle.verts[0]) < 0 &&
-		func::getDist(rightNormal, camPos, triangle.verts[1]) < 0 &&
-		func::getDist(rightNormal, camPos, triangle.verts[2]) < 0)
+	if (func::getDist(rightNormal, camPos, verts[0]) < 0 &&
+		func::getDist(rightNormal, camPos, verts[1]) < 0 &&
+		func::getDist(rightNormal, camPos, verts[2]) < 0)
 		return true;
-	if (func::getDist(leftNormal, camPos, triangle.verts[0]) < 0 &&
-		func::getDist(leftNormal, camPos, triangle.verts[1]) < 0 &&
-		func::getDist(leftNormal, camPos, triangle.verts[2]) < 0)
+	if (func::getDist(leftNormal, camPos, verts[0]) < 0 &&
+		func::getDist(leftNormal, camPos, verts[1]) < 0 &&
+		func::getDist(leftNormal, camPos, verts[2]) < 0)
 		return true;
-	if (func::getDist(topNormal, camPos, triangle.verts[0]) < 0 &&
-		func::getDist(topNormal, camPos, triangle.verts[1]) < 0 &&
-		func::getDist(topNormal, camPos, triangle.verts[2]) < 0)
+	if (func::getDist(topNormal, camPos, verts[0]) < 0 &&
+		func::getDist(topNormal, camPos, verts[1]) < 0 &&
+		func::getDist(topNormal, camPos, verts[2]) < 0)
 		return true;
-	if (func::getDist(botNormal, camPos, triangle.verts[0]) < 0 &&
-		func::getDist(botNormal, camPos, triangle.verts[1]) < 0 &&
-		func::getDist(botNormal, camPos, triangle.verts[2]) < 0)
+	if (func::getDist(botNormal, camPos, verts[0]) < 0 &&
+		func::getDist(botNormal, camPos, verts[1]) < 0 &&
+		func::getDist(botNormal, camPos, verts[2]) < 0)
 		return true;
 
 	////WORLD SPACE BACKFACE CULLING. Backface culling is preferably dont in view space instead.
@@ -192,6 +192,13 @@ void Camera::transformToViewSpace(Triangle& triangle) const
 	func::vecXmatrixAffine(triangle.verts[0], camMatrix, triangle.transVerts[0]);
 	func::vecXmatrixAffine(triangle.verts[1], camMatrix, triangle.transVerts[1]);
 	func::vecXmatrixAffine(triangle.verts[2], camMatrix, triangle.transVerts[2]);
+}
+
+void Camera::transformToViewSpace(Triangle& triangle, vec4 verts[3]) const
+{
+	func::vecXmatrixAffine(verts[0], camMatrix, triangle.transVerts[0]);
+	func::vecXmatrixAffine(verts[1], camMatrix, triangle.transVerts[1]);
+	func::vecXmatrixAffine(verts[2], camMatrix, triangle.transVerts[2]);
 }
 
 bool Camera::clipTriangleNear(Triangle& tri, std::vector<Triangle*>& outputTris, std::vector<Triangle*>& trisToDelete) const

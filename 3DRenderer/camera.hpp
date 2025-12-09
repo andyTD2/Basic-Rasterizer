@@ -32,7 +32,7 @@ public:
 	 *
 	 * @return True if triangle is outside viewing frustum, else false
 	 */
-	bool checkIfTriangleFrustumCulled(const Triangle& triangle) const;
+	bool checkIfTriangleFrustumCulled(vec4 verts[3]) const;
 
 	/**
 	 * @brief  Checks if a triangle should be culled it is back facing. If it is, return true. This culling occurs in view space, so 
@@ -64,6 +64,12 @@ public:
 
 	//multiplies each vertex of given triangle by camMatrix to transform to view space. Results found in triangle.transVerts
 	void transformToViewSpace(Triangle& triangle) const;
+
+	//same as above, except when passed with defined vertices, it will use that instead of triangle.verts. Useful if you want
+	//to apply some other transformations to the triangle before transforming it to view space
+	void transformToViewSpace(Triangle& triangle, vec4 verts[3]) const;
+
+
 	void setRotationSpeed(float newSpeed);
 	void setPanSpeed(float newSpeed);
 
@@ -93,4 +99,6 @@ private:
 	vec4 topNormal;
 	vec4 botNormal;
 	vec4 nearNormal;
+
+	inline bool frustumTest(const vec4 v[3]) const;
 };

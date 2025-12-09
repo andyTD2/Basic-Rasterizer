@@ -38,8 +38,15 @@ struct Triangle
 		{
 			this->verts[i] = other.verts[i];
 			this->projVerts[i] = other.projVerts[i];
+			this->transVerts[i] = other.transVerts[i];
 			this->tCoords[i] = other.tCoords[i];
+			this->vertexDepth[i] = other.vertexDepth[i];
+			this->ty[i] = other.ty[i];
+			this->tx[i] = other.tx[i];
 		}
+		this->tWidth = other.tWidth;
+		this->tHeight = other.tHeight;
+		this->area = other.area;
 		this->associatedMtl = other.associatedMtl;
 		this->bLeft = other.bLeft;
 		this->bRight = other.bRight;
@@ -47,12 +54,47 @@ struct Triangle
 		this->bTop = other.bTop;
 	}
 
+	/*
 	Triangle(vec4 v0, vec4 v1, vec4 v2, vec2 t0, vec2 t1, vec2 t2, std::string newMtl)
 	{
 		verts[0] = v0; verts[1] = v1; verts[2] = v2;
 		tCoords[0] = t0; tCoords[1] = t1; tCoords[2] = t2;
 		associatedMtl = newMtl;
 	}
+	*/
+
+	Triangle(vec4 v0, vec4 v1, vec4 v2,
+		vec2 t0, vec2 t1, vec2 t2,
+		const std::string& newMtl)
+	{
+		// Copy required parameters
+		verts[0] = v0; verts[1] = v1; verts[2] = v2;
+		tCoords[0] = t0; tCoords[1] = t1; tCoords[2] = t2;
+		associatedMtl = newMtl;
+
+		// SAFE DEFAULTS (needed to avoid crashes)
+		for (int i = 0; i < 3; ++i)
+		{
+			transVerts[i] = vec4();      // identity (0,0,0,?)
+			projVerts[i] = vec4();
+			vertexDepth[i] = 0.f;
+			tx[i] = 0.f;
+			ty[i] = 0.f;
+		}
+
+		area = 0.f;
+
+		// Texture fields MUST be initialized or you will crash later
+		triangleTexture = nullptr;
+		tWidth = 0;
+		tHeight = 0;
+
+		// bounding box defaults
+		bLeft = bRight = bTop = bBot = 0;
+	}
+
+	
+
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Triangle& tri)
