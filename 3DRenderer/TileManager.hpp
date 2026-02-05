@@ -31,4 +31,6 @@ public:
 	 * @return void; results placed in each tile's trianglesToRender list
 	 */
 	void binTriangles(const std::vector<Triangle*> triList);
+	int getTileWidth() const;
+	int getTileHeight() const;
 };

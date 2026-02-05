@@ -39,3 +39,6 @@ void TileManager::binTriangles(const std::vector<Triangle*> triList)
 			}
 	}
 }
+
+int TileManager::getTileWidth() const { return tileLengthHorizontal; }
+int TileManager::getTileHeight() const { return tileLengthVertical; }

@@ -56,3 +56,4 @@ public:
 	 */
 	void rasterTile(const Tile& tile, std::vector<std::vector<float>>& zBuffer, sf::Uint8*& pixelBuffer) const;
 };
+

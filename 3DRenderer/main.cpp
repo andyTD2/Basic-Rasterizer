@@ -28,7 +28,7 @@ int main(int argc, char** argv)
 	bool cameraPanForward = false, cameraPanBackwards = false, cameraPanLeft = false, cameraPanRight = false;
 
 	//recommend near value of 2, might have artifacts if < 1
-	Camera cam(1, 5, 2, 1000, 60);
+	Camera cam(1, 5, 2, 1000, 60, 0, 0, -400);
 
 	//height & width values must be divisible by 16
 	//no aspect ratio scaling as of yet!!
@@ -138,36 +138,36 @@ int main(int argc, char** argv)
 
 			//threadPool.run takes a lamba statement and queues a task for one of our idle threads to run.
 			threadPool.run([&, start, end, i]
-			{
-				for (int j = start; j < end; ++j)
 				{
-					vec4* transformedVertices = scene.sceneData[j].verts; // default to original
-
-					if (opts.enableRotation)
+					for (int j = start; j < end; ++j)
 					{
-						vec4 rotatedVerts[3];
-						for (int v = 0; v < 3; ++v)
-						{
-							func::vecXmatrixAffine(scene.sceneData[j].verts[v], rotY, rotatedVerts[v]);
-						}
-						transformedVertices = rotatedVerts; // use rotated for this frame
-					}
+						vec4* transformedVertices = scene.sceneData[j].verts; // default to original
 
-					//Checks if triangle is to be frustum culled. If so, discarded. After transforming into view space,
-					//checks if triangle is to be backface culled. If so, discarded.
-					if (!cam.checkIfTriangleFrustumCulled(transformedVertices))
-					{
-						cam.transformToViewSpace(scene.sceneData[j], transformedVertices);
-							
-						if (!cam.checkIfTriangleBackfaceCulled(scene.sceneData[j]))
+						if (opts.enableRotation)
 						{
-							//Clip triangle if necessary. Otherwise, this func adds the triangle to triangleLists & trisToDelete to be processed further
-							cam.clipTriangleNear(scene.sceneData[j], triangleLists[i], trisToDelete[i]);
+							vec4 rotatedVerts[3];
+							for (int v = 0; v < 3; ++v)
+							{
+								func::vecXmatrixAffine(scene.sceneData[j].verts[v], rotY, rotatedVerts[v]);
+							}
+							transformedVertices = rotatedVerts; // use rotated for this frame
 						}
+
+						//Checks if triangle is to be frustum culled. If so, discarded. After transforming into view space,
+						//checks if triangle is to be backface culled. If so, discarded.
+						if (!cam.checkIfTriangleFrustumCulled(transformedVertices))
+						{
+							cam.transformToViewSpace(scene.sceneData[j], transformedVertices);
+
+							if (!cam.checkIfTriangleBackfaceCulled(scene.sceneData[j]))
+							{
+								//Clip triangle if necessary. Otherwise, this func adds the triangle to triangleLists & trisToDelete to be processed further
+								cam.clipTriangleNear(scene.sceneData[j], triangleLists[i], trisToDelete[i]);
+							}
+						}
+
+
 					}
-					
-						
-				}
 				});
 		}
 		threadPool.wait();

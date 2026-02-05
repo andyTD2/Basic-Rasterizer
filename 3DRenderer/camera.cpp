@@ -18,6 +18,22 @@ Camera::Camera(float newRotationSpeed, float newPanSpeed, float newCNear, float 
 	curXRotation = 0; curYRotation = 0;
 }
 
+Camera::Camera(float newRotationSpeed, float newPanSpeed, float newCNear, float newCFar, float newFov,
+	float posX, float posY, float posZ) :
+	rotationSpeed(newRotationSpeed), panSpeed(newPanSpeed), cNear(newCNear), cFar(newCFar), fov(newFov)
+{
+	camPos.x = posX;
+	camPos.y = posY;
+	camPos.z = posZ;
+
+	lookDir.x = 0;
+	lookDir.y = 0;
+	lookDir.z = 1;
+
+	curXRotation = 0;
+	curYRotation = 0;
+}
+
 void Camera::updateCamera(bool rotateLeft, bool rotateRight, bool rotateUp, bool rotateDown,
 	bool panForward, bool panBackwards, bool panLeft, bool panRight)
 {

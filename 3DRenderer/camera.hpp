@@ -8,6 +8,8 @@ class Camera
 public:
 	Camera();
 	Camera(float newRotationSpeed, float newPanSpeed, float newCNear, float newCFar, float newFov);
+	Camera(float newRotationSpeed, float newPanSpeed, float newCNear, float newCFar, float newFov,
+		float posX, float posY, float posZ);
 
 	/**
 	 * @brief Updates camera position
